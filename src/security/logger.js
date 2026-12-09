@@ -27,6 +27,11 @@ export const EVENTOS_CONOCIDOS = [
 const VENTANA_ANTIRREPETICION_MS = 2000;
 const ultimosEventos = new Map();
 
+// Si Supabase no responde (caído, pausado o sin internet), se pausa el guardado
+// un rato para no reintentar sin parar ni llenar la consola de errores.
+const PAUSA_TRAS_FALLO_RED_MS = 30000;
+let guardadoPausadoHasta = 0;
+
 function limpiarTextoLog(texto, maxLongitud = 500) {
   if (typeof texto !== 'string') return 'Sin detalle registrado';
 
@@ -77,6 +82,9 @@ export function registrarEventoSeguridad(rol, tipoEvento, detalleBloqueo) {
     console.warn('[SECURITY LOG]', registro);
   }
 
+  // Si Supabase está caído, no se insiste durante un rato.
+  if (Date.now() < guardadoPausadoHasta) return;
+
   // Guardado en la base. No se espera (fire-and-forget) y nunca lanza errores
   // ni vuelve a llamar a registrarEventoSeguridad, para evitar bucles.
   // No se encadena .select(): el Visitante puede insertar pero no leer logs.
@@ -85,6 +93,9 @@ export function registrarEventoSeguridad(rol, tipoEvento, detalleBloqueo) {
       .from('security_logs')
       .insert(registro)
       .then(({ error }) => {
+        if (error && /failed to fetch|networkerror|load failed/i.test(error.message ?? '')) {
+          guardadoPausadoHasta = Date.now() + PAUSA_TRAS_FALLO_RED_MS;
+        }
         if (error && import.meta.env?.DEV) {
           console.error('[SECURITY LOG] No se pudo guardar:', error.message);
         }

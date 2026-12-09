@@ -1,13 +1,12 @@
--- Atalaya: políticas RLS para Supabase (PostgreSQL)
+-- Atalaya: permisos y políticas RLS para Supabase (PostgreSQL)
 -- Ejecutar DESPUÉS de schema.sql.
 --
 -- Modelo de roles:
 --   Visitante = sin login (clave anon). Solo consulta.
 --   Operador  = usuario de Supabase Auth con app_metadata.rol_usuario = 'Operador'.
 --
--- IMPORTANTE: el rol se lee de app_metadata, NO de user_metadata.
--- user_metadata lo puede editar el propio usuario desde el navegador;
--- app_metadata solo se cambia con SQL / panel / service_role.
+-- El rol se lee de app_metadata, NO de user_metadata:
+-- user_metadata lo puede editar el propio usuario desde el navegador.
 
 -- ---------------------------------------------------------------
 -- Función auxiliar: ¿la sesión actual es Operador?
@@ -23,7 +22,19 @@ $$;
 
 -- ---------------------------------------------------------------
 -- Permisos a nivel de tabla (segunda capa, además de RLS)
+-- Los GRANT deciden si un rol puede tocar la tabla; RLS decide qué filas.
+-- Sin estos GRANT, la API responde "permission denied for table ..." (401/403).
 -- ---------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant select on public.zonas_vigiladas, public.alertas_detectadas to anon, authenticated;
+grant insert, update on public.zonas_vigiladas to authenticated;
+grant insert on public.alertas_detectadas to authenticated;
+
+grant insert on public.security_logs to anon, authenticated;
+grant select on public.security_logs to authenticated;
+
+-- Restricciones: se quitan los permisos que no deben existir.
 revoke delete on public.zonas_vigiladas, public.alertas_detectadas, public.security_logs
   from anon, authenticated;
 
@@ -73,9 +84,8 @@ create policy alertas_select_todos
   to anon, authenticated
   using (true);
 
--- Nota: si las alertas las genera el frontend de cualquier visitante al detectar
--- datos de USGS / Open-Meteo, este insert fallaría para Visitante. En ese caso
--- lo ideal es crearlas desde una Edge Function (service_role), no desde el cliente.
+-- Si las alertas las genera el frontend de cualquier visitante, este insert fallaría
+-- para el Visitante. En ese caso conviene crearlas desde una Edge Function.
 create policy alertas_insert_operador
   on public.alertas_detectadas for insert
   to authenticated
@@ -106,10 +116,20 @@ create policy logs_insert_todos
   with check (rol_usuario = 'Visitante' or public.es_operador());
 
 -- ---------------------------------------------------------------
--- Cómo dar el rol Operador a un usuario (ejecutar una vez por usuario)
--- El usuario debe cerrar sesión y volver a entrar para que el JWT se actualice.
+-- Cómo dar el rol Operador a un usuario (una vez por usuario).
+-- Descomenta y cambia el correo. Debe cerrar sesión y volver a entrar.
 -- ---------------------------------------------------------------
 -- update auth.users
 --    set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
 --                            || '{"rol_usuario": "Operador"}'::jsonb
 --  where email = 'operador@ejemplo.com';
+
+-- ---------------------------------------------------------------
+-- Verificación: las 3 primeras columnas deben decir true y las 2 últimas false.
+-- ---------------------------------------------------------------
+select
+  has_table_privilege('anon', 'public.security_logs',      'INSERT') as anon_inserta_logs,
+  has_table_privilege('anon', 'public.zonas_vigiladas',    'SELECT') as anon_lee_zonas,
+  has_table_privilege('anon', 'public.alertas_detectadas', 'SELECT') as anon_lee_alertas,
+  has_table_privilege('anon', 'public.zonas_vigiladas',    'INSERT') as anon_inserta_zonas,
+  has_table_privilege('anon', 'public.security_logs',      'SELECT') as anon_lee_logs;
