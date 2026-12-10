@@ -1,27 +1,45 @@
 import { useState } from 'react';
-import { crearAlerta, mensajesDeError } from '../../services/alertasService';
+import { AMENAZAS_VALIDAS, RANGOS_FISICOS } from '../../security/validator';
+import { crearAlerta, mensajeDeError } from '../../services/alertasService';
+import { NIVELES_RIESGO } from './helpers';
 
-const VACIO = { zonaId: '', magnitud: '', profundidad: '', severidad: '', estado: '' };
+const VACIO = { zonaId: '', tipoAmenaza: '', valorMedido: '', nivelRiesgo: '' };
+
+// Rango que acepta queries.js para valor_medido (mismo que su validación en el servidor).
+const VALOR_MIN = -100;
+const VALOR_MAX = 10000;
+
+// Orientación para el Operador según el tipo de amenaza (a partir de RANGOS_FISICOS).
+const r = RANGOS_FISICOS;
+const rango = (x) => `${x.min} a ${x.max}`;
+const REFERENCIA = {
+  sismo: `Magnitud (referencia ${rango(r.mag_minima)})`,
+  terremoto: `Magnitud (referencia ${rango(r.mag_minima)})`,
+  tormenta: `Viento (referencia ${rango(r.viento_maximo)})`,
+  huracan: `Viento (referencia ${rango(r.viento_maximo)})`,
+  temperatura: `Temperatura en °C (referencia ${rango(r.tem_minima)})`,
+};
 
 function validar(f) {
   const e = [];
-  const mag = Number(f.magnitud);
-  const prof = Number(f.profundidad);
-  if (f.zonaId === '') e.push('Elige la zona donde se detectó el sismo.');
-  if (f.magnitud === '' || Number.isNaN(mag) || mag < 0 || mag > 10) e.push('La magnitud debe ser un número entre 0 y 10.');
-  if (f.profundidad === '' || Number.isNaN(prof) || prof < 0) e.push('La profundidad debe ser un número en km, mayor o igual a 0.');
-  if (!f.severidad) e.push('Elige la severidad.');
-  if (!f.estado) e.push('Elige el estado.');
+  const valor = Number(f.valorMedido);
+  if (f.zonaId === '') e.push('Elige la zona donde se detectó la alerta.');
+  if (!f.tipoAmenaza) e.push('Elige el tipo de amenaza.');
+  if (f.valorMedido === '' || !Number.isFinite(valor) || valor < VALOR_MIN || valor > VALOR_MAX) {
+    e.push(`El valor medido debe ser un número entre ${VALOR_MIN} y ${VALOR_MAX}.`);
+  }
+  if (!f.nivelRiesgo) e.push('Elige el nivel de riesgo.');
   return e;
 }
 
-export default function FormAlerta({ zonas, niveles, estados, onCreada }) {
+export default function FormAlerta({ zonas, onCreada }) {
   const [f, setF] = useState(VACIO);
   const [errores, setErrores] = useState([]);
   const [ok, setOk] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const sinZonas = zonas.length === 0;
+  const zonasActivas = zonas.filter((z) => z.activo);
+  const sinZonas = zonasActivas.length === 0;
   const cambiar = (e) => setF({ ...f, [e.target.name]: e.target.value });
 
   const enviar = async (e) => {
@@ -32,12 +50,12 @@ export default function FormAlerta({ zonas, niveles, estados, onCreada }) {
     if (errs.length) return;
     setEnviando(true);
     try {
-      await crearAlerta(f);
+      await crearAlerta({ ...f, valorMedido: Number(f.valorMedido) });
       setOk('Alerta registrada.');
       setF(VACIO);
       onCreada();
     } catch (err) {
-      setErrores(mensajesDeError(err));
+      setErrores([mensajeDeError(err)]);
     } finally {
       setEnviando(false);
     }
@@ -45,40 +63,32 @@ export default function FormAlerta({ zonas, niveles, estados, onCreada }) {
 
   return (
     <form className="al-form" onSubmit={enviar} noValidate>
-      {sinZonas && (
-        <p className="al-vacio al-ancho">No hay zonas registradas. Registra una zona antes de crear alertas.</p>
-      )}
+      {sinZonas && <p className="al-vacio al-ancho">No hay zonas activas. Registra una zona antes de crear alertas.</p>}
       <label>Zona
         <select name="zonaId" value={f.zonaId} onChange={cambiar} disabled={sinZonas}>
           <option value="">Selecciona una zona</option>
-          {zonas.map((z) => (
-            <option key={z.id} value={z.id}>{z.ubicacion ? `${z.nombre} (${z.ubicacion})` : z.nombre}</option>
-          ))}
+          {zonasActivas.map((z) => <option key={z.id} value={z.id}>{z.nombre}</option>)}
         </select>
       </label>
-      <label>Magnitud (0–10)
-        <input name="magnitud" type="number" step="0.1" value={f.magnitud} onChange={cambiar} />
-      </label>
-      <label>Profundidad (km)
-        <input name="profundidad" type="number" step="0.1" value={f.profundidad} onChange={cambiar} />
-      </label>
-      <label>Severidad
-        <select name="severidad" value={f.severidad} onChange={cambiar}>
+      <label>Tipo de amenaza
+        <select name="tipoAmenaza" value={f.tipoAmenaza} onChange={cambiar}>
           <option value="">Selecciona</option>
-          {niveles.map((s) => <option key={s}>{s}</option>)}
+          {AMENAZAS_VALIDAS.map((a) => <option key={a}>{a}</option>)}
         </select>
       </label>
-      <label>Estado
-        <select name="estado" value={f.estado} onChange={cambiar}>
+      <label>Valor medido
+        <input name="valorMedido" type="number" step="any" value={f.valorMedido} onChange={cambiar} />
+        {REFERENCIA[f.tipoAmenaza] && <small className="al-sub">{REFERENCIA[f.tipoAmenaza]}</small>}
+      </label>
+      <label>Nivel de riesgo
+        <select name="nivelRiesgo" value={f.nivelRiesgo} onChange={cambiar}>
           <option value="">Selecciona</option>
-          {estados.map((s) => <option key={s}>{s}</option>)}
+          {NIVELES_RIESGO.map((n) => <option key={n}>{n}</option>)}
         </select>
       </label>
       <button type="submit" disabled={enviando || sinZonas}>{enviando ? 'Registrando…' : 'Registrar alerta'}</button>
 
-      {errores.length > 0 && (
-        <ul className="al-errores" role="alert">{errores.map((m) => <li key={m}>{m}</li>)}</ul>
-      )}
+      {errores.length > 0 && <ul className="al-errores" role="alert">{errores.map((m) => <li key={m}>{m}</li>)}</ul>}
       {ok && <p className="al-ok" role="status">{ok}</p>}
     </form>
   );

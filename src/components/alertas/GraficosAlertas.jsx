@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 const TINTA = '#14202B';
-const COLORES = ['#A32D22', '#8A5A00', '#1F6B5C', '#17475A', '#5B3F8C', '#6B6B6B'];
+const COLOR_ESTADO = { pendiente: '#A32D22', revisada: '#1F6B5C' };
 const MAX_ZONAS = 10; // el resto se agrupa para que el gráfico siga legible con muchas zonas
 
 const contar = (alertas, campo) => {
@@ -39,7 +39,7 @@ export default function GraficosAlertas({ alertas }) {
         <ResponsiveContainer width="100%" height={280}>
           <PieChart>
             <Pie data={porEstado} dataKey="total" nameKey="nombre" innerRadius={55} outerRadius={90} label={{ fill: TINTA }}>
-              {porEstado.map((e, i) => <Cell key={e.nombre} fill={COLORES[i % COLORES.length]} />)}
+              {porEstado.map((e) => <Cell key={e.nombre} fill={COLOR_ESTADO[e.nombre] ?? '#4A5560'} />)}
             </Pie>
             <Tooltip />
             <Legend />

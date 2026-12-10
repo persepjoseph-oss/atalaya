@@ -1,4 +1,4 @@
-import { claseSeveridad, formatearFecha } from './helpers';
+import { claseNivel, formatearFecha } from './helpers';
 
 export default function TablaAlertas({ alertas, mensajeVacio }) {
   if (alertas.length === 0) return <p className="al-vacio">{mensajeVacio}</p>;
@@ -9,9 +9,9 @@ export default function TablaAlertas({ alertas, mensajeVacio }) {
           <tr>
             <th scope="col">Fecha</th>
             <th scope="col">Zona</th>
-            <th scope="col">Magnitud</th>
-            <th scope="col">Profundidad</th>
-            <th scope="col">Severidad</th>
+            <th scope="col">Amenaza</th>
+            <th scope="col">Valor medido</th>
+            <th scope="col">Nivel de riesgo</th>
             <th scope="col">Estado</th>
           </tr>
         </thead>
@@ -21,11 +21,11 @@ export default function TablaAlertas({ alertas, mensajeVacio }) {
               <td>{formatearFecha(a.fecha)}</td>
               <td>
                 {a.zonaNombre}
-                {a.ubicacion && <small className="al-sub">{a.ubicacion}</small>}
+                {a.coordenadas && <small className="al-sub">{a.coordenadas}</small>}
               </td>
-              <td className="al-num">{a.magnitud ?? '—'}</td>
-              <td className="al-num">{a.profundidad != null ? `${a.profundidad} km` : '—'}</td>
-              <td><span className={`al-sev ${claseSeveridad(a.severidad)}`}>{a.severidad}</span></td>
+              <td>{a.tipoAmenaza}</td>
+              <td className="al-num">{a.valorMedido ?? '—'}</td>
+              <td><span className={`al-sev ${claseNivel(a.nivelRiesgo)}`}>{a.nivelRiesgo}</span></td>
               <td>{a.estado}</td>
             </tr>
           ))}

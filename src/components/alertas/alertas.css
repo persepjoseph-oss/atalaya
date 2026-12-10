@@ -23,8 +23,8 @@
 .al-sub { display: block; color: var(--suave); font-size: .8rem; }
 .al-num { font-variant-numeric: tabular-nums; }
 .al-sev { display: inline-block; padding: 2px 8px; border-radius: 10px; color: #fff; font-size: .8rem; }
-.al-sev-baja { background: #1F6B5C; } .al-sev-media { background: #8A5A00; }
-.al-sev-alta { background: #A8480F; } .al-sev-critica { background: #A32D22; } .al-sev-otro { background: #4A5560; }
+.al-sev-bajo { background: #1F6B5C; } .al-sev-medio { background: #8A5A00; }
+.al-sev-alto { background: #A8480F; } .al-sev-critico { background: #A32D22; } .al-sev-otro { background: #4A5560; }
 .al-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
 .al-ancho { grid-column: 1 / -1; }
 .al-pagina button { font: inherit; cursor: pointer; border-radius: 4px; }
