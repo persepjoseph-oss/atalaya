@@ -155,3 +155,20 @@ body {
   color: #e4e4e7;
   font-size: 0.86rem;
 }
+/* Tema oscuro Atalaya */
+.al-pagina.al-pagina {
+  --tinta: #f1f1f3; --suave: #a9a9b3; --papel: #18181b;
+  --fondo: #111113; --linea: #2e2e33; --acento: #3b82f6;
+}
+.al-pagina .al-nota {
+  background: #172033; border-color: #2b4470; color: #dbe7ff;
+}
+.al-pagina select, .al-pagina input, .al-pagina textarea {
+  background: #222226; color: #f1f1f3; border-color: #44444c;
+}
+.al-pagina .al-tabla, .al-pagina .al-tabla td {
+  background: #18181b; color: #f1f1f3;
+}
+.al-pagina .al-tabla th {
+  background: #222226; color: #fbbf24;
+}

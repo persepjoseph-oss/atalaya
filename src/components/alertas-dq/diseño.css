@@ -1,0 +1,357 @@
+body {
+  background-color: #020617;
+  color: #ffffff;
+  margin: 0;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+@media (min-width: 640px) {
+  .filtros-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.filtros-label {
+  display: block;
+  color: #ffffff;
+  margin-bottom: 0.25rem;
+}
+
+filtros-select {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: #ffffff;
+  font-size: inherit;
+  font-family: inherit;
+}
+
+filtros-select:focus {
+  outline: none;
+  border-color: #06b6d4;
+}
+
+.graficos-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .graficos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.graficos-panel {
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.graficos-titulo {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0;
+}
+
+.graficos-fila {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.graficos-cabecera-fila {
+  display: flex;
+  justify-content: space-between;
+  color: #ffffff;
+}
+
+.graficos-etiqueta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 0.5rem;
+}
+
+.graficos-total {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.graficos-barra-fondo {
+  width: 100%;
+  height: 0.5rem;
+  background-color: #020617;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.graficos-barra-relleno {
+  height: 100%;
+  transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.graficos-barra-relleno--zona {
+  background-color: #06b6d4;
+}
+
+.graficos-barra-relleno--activa {
+  background-color: #ef4444;
+}
+
+.graficos-barra-relleno--evaluacion {
+  background-color: #f59e0b;
+}
+
+.graficos-barra-relleno--confirmada {
+  background-color: #10b981;
+}
+
+.graficos-barra-relleno--descartada {
+  background-color: #64748b;
+}
+
+.formulario-card {
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.formulario-titulo {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 0.25rem 0;
+}
+
+.formulario-subtitulo {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: #ffffff;
+  margin: 0 0 1rem 0;
+}
+
+.formulario-form {
+  background-color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.formulario-grid-2-responsive {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .formulario-grid-2-responsive {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.formulario-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.formulario-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.formulario-label {
+  display: block;
+  color: #ffffff;
+  margin-bottom: 0.25rem;
+}
+
+.formulario-input,
+.formulario-select {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: #ffffff;
+  font-size: inherit;
+  font-family: inherit;
+}
+
+.formulario-input--compacto {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+.formulario-input--mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.formulario-input:focus,
+.formulario-select:focus {
+  outline: none;
+  border-color: #06b6d4;
+}
+
+.formulario-boton {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: #0891b2;
+  font-weight: 600;
+  font-size: inherit;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.formulario-boton:hover {
+  background-color: #06b6d4;
+}
+
+.tabla-card {
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.tabla-titulo {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 0.75rem 0;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid #1e293b;
+  border-radius: 0.5rem;
+}
+
+.tabla-elemento {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.tabla-cabecera {
+  background-color: #020617;
+  color: #ffffff;
+  border-bottom: 1px solid #1e293b;
+}
+
+.tabla-celda-encabezado {
+  padding: 0.625rem 0.75rem;
+}
+
+.tabla-cuerpo > tr + tr {
+  border-top: 1px solid rgba(30, 41, 59, 0.8);
+}
+
+.tabla-vacia {
+  padding: 1.5rem 0.75rem;
+  text-align: center;
+  color: #ffffff;
+}
+
+.tabla-fila {
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tabla-fila:hover {
+  background-color: rgba(30, 41, 59, 0.4);
+}
+
+.tabla-celda {
+  padding: 0.625rem 0.75rem;
+}
+
+.tabla-celda--numerica {
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-estacion {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-weight: 600;
+  color: #22d3ee;
+}
+
+.tabla-epicentro {
+  color: #ffffff;
+}
+
+.tabla-zona {
+  font-size: 11px;
+  color: #ffffff;
+}
+
+.tabla-magnitud {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.tabla-detalle {
+  color: #ffffff;
+}
+
+.tabla-severidad {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tabla-severidad--critica {
+  color: #f87171;
+}
+
+.tabla-severidad--alta {
+  color: #fb923c;
+}
+
+.tabla-severidad--media {
+  color: #fcd34d;
+}
+
+.tabla-severidad--baja {
+  color: #38bdf8;
+}
+
+.tabla-estado {
+  color: #ffffff;
+}
+

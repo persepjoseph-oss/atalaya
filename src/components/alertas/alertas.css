@@ -41,3 +41,8 @@
 .al-graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .al-graficos figure { margin: 0; background: #fff; border: 1px solid var(--linea); border-radius: 4px; padding: 12px; }
 .al-graficos figcaption { font-weight: 600; margin-bottom: 8px; }
+.al-pagina select, .al-pagina input {
+  background: #fff !important;
+  color: #14202b !important;
+}
+.al-pagina figcaption { color: #14202b !important; }
