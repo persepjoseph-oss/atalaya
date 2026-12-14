@@ -1,31 +1,28 @@
-function TectonicControls() {
+function TectonicControls({ modo, onModo }) {
   return (
     <>
       <span>TECTONIC CONTROLS</span>
       <div id="controls">
-        <button type="auto" class="btn btn-primary">
-          AUTO
-        </button>
-        <button type="manual" class="btn btn-primary">
-          MANUAL
-        </button>
-        <button type="safe" class="btn btn-primary">
-          SAFE
-        </button>
+        {["AUTO", "MANUAL", "SAFE"].map((nombre) => (
+          <button
+            key={nombre}
+            type="button"
+            className={`btn ${modo === nombre ? "btn-primary" : "btn-outline-primary"}`}
+            onClick={() => onModo(nombre)}
+          >
+            {nombre}
+          </button>
+        ))}
       </div>
       <div id="range">
-        <label for="thermalThresholdTarget" class="form-label">
-          Thermal Threshold Target
+        <label htmlFor="thermalThresholdTarget" className="form-label">
+          Thermal Threshold (próximamente)
         </label>
-        <input
-          type="range"
-          class="form-range"
-          id="thermalThresholdTarget"
-        ></input>
-        <label for="deepVentDampening" class="form-label">
-          Deep Vent Dampening
+        <input type="range" className="form-range" id="thermalThresholdTarget" disabled />
+        <label htmlFor="deepVentDampening" className="form-label">
+          Deep Vent Dampening (próximamente)
         </label>
-        <input type="range" class="form-range" id="deepVentDampening"></input>
+        <input type="range" className="form-range" id="deepVentDampening" disabled />
       </div>
     </>
   );

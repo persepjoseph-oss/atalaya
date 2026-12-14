@@ -36,7 +36,7 @@ export async function obtenerRolSesionActual() {
     return 'Visitante';
   }
 
-  const rolMetadata = data.user.app_metadata?.rol;
+  const rolMetadata = data.user.app_metadata?.rol_usuario;
   return normalizarRol(rolMetadata);
 }
 
