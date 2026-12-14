@@ -7,11 +7,13 @@ import ActiveSensorGrid from "./components/ActiveSensorGrid";
 import HistoricalEventLogTelemetryMatrix from "./components/HistoricalEventLogTelemetryMatrix";
 import ClimaZonas from "./components/ClimaZonas";
 import TectonicControls from "./components/TectonicControls";
-
 import Planeta3D from "./components/Planeta3D";
+import SelectorZona from "./components/SelectorZona";
 import Alertas from "./pages/Alertas";
-import { obtenerSismosUSGS } from "./services/apisExternas";
+import { distanciaKm, obtenerSismosUSGS } from "./services/apisExternas";
 import { supabase } from "./database/supaBaseClient";
+
+const INTERVALO_SISMOS_MS = 30000; // Actualización en vivo cada 30 segundos en modo AUTO
 
 export default function App() {
   const [sismos, setSismos] = useState([]);
@@ -20,6 +22,7 @@ export default function App() {
   const [modo, setModo] = useState("AUTO");
   const [rol, setRol] = useState(null);
   const [vista, setVista] = useState("monitoreo");
+  const [zona, setZona] = useState(null);
 
   useEffect(() => {
     async function cargar() {
@@ -34,12 +37,19 @@ export default function App() {
 
     cargar();
     if (modo === "MANUAL") return;
-    const intervalo = setInterval(cargar, 60000);
+    const intervalo = setInterval(cargar, INTERVALO_SISMOS_MS);
     return () => clearInterval(intervalo);
   }, [modo]);
 
-  const visibles =
+  const porModo =
     modo === "SAFE" ? sismos.filter((s) => s.valor_medido >= 6) : sismos;
+
+  const visibles = zona
+    ? porModo.filter(
+        (s) =>
+          distanciaKm(Number(zona.latitud), Number(zona.longitud), s.latitud, s.longitud) <= 1500
+      )
+    : porModo;
 
   const cambiarCapa = (nombre) =>
     setCapas((previas) => ({ ...previas, [nombre]: !previas[nombre] }));
@@ -48,6 +58,7 @@ export default function App() {
     await supabase.auth.signOut();
     setRol(null);
     setVista("monitoreo");
+    setZona(null);
   }
 
   if (!rol) return <Inicio onEntrar={setRol} />;
@@ -87,13 +98,15 @@ export default function App() {
 
       <div id="columna-medio">
         {error && <p>{error}</p>}
+        <SelectorZona zona={zona} onElegir={setZona} totalSismos={visibles.length} rol={rol} />
         <Planeta3D
           sismos={capas.sismos ? visibles : []}
           mostrarFallas={capas.fallas}
-          girar={modo === "AUTO"}
+          girar={modo === "AUTO" && !zona}
+          zona={zona}
         />
         <HistoricalEventLogTelemetryMatrix sismos={visibles} />
-        {rol === "Operador" && <PanelOperador rol={rol} onSalir={salir} />}
+        {rol === "Operador" && <PanelOperador rol={rol} />}
       </div>
 
       <div id="columna-der">

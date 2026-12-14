@@ -172,3 +172,8 @@ body {
 .al-pagina .al-tabla th {
   background: #222226; color: #fbbf24;
 }
+select,
+select option {
+  background-color: #222226 !important;
+  color: #f4f4f5 !important;
+}

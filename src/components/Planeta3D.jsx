@@ -7,7 +7,7 @@ const URL_PLACAS =
 const escapar = (t) =>
   String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export default function Planeta3D({ sismos, mostrarFallas, girar }) {
+export default function Planeta3D({ sismos, mostrarFallas, girar, zona }) {
   const cajaRef = useRef(null);
   const globoRef = useRef(null);
   const [ancho, setAncho] = useState(500);
@@ -32,6 +32,17 @@ export default function Planeta3D({ sismos, mostrarFallas, girar }) {
     globoRef.current.controls().autoRotate = girar;
     globoRef.current.controls().autoRotateSpeed = 0.6;
   }, [girar, listo]);
+
+  // Viaja hasta la zona elegida
+  useEffect(() => {
+    if (!listo) return;
+    globoRef.current.pointOfView(
+      zona
+        ? { lat: Number(zona.latitud), lng: Number(zona.longitud), altitude: 1.3 }
+        : { lat: 15, lng: 120, altitude: 2 },
+      1000
+    );
+  }, [zona, listo]);
 
   return (
     <div ref={cajaRef} style={{ width: "100%", minWidth: 0, overflow: "hidden" }}>
@@ -61,16 +72,20 @@ export default function Planeta3D({ sismos, mostrarFallas, girar }) {
             "color:white;background:#555c;border-radius:8px;padding:1px 5px;font-size:11px;pointer-events:none";
           return el;
         }}
+        labelsData={zona ? [zona] : []}
+        labelLat={(z) => Number(z.latitud)}
+        labelLng={(z) => Number(z.longitud)}
+        labelText="nombre_zona"
+        labelSize={1.4}
+        labelDotRadius={0.6}
+        labelColor={() => "#60a5fa"}
         pathsData={mostrarFallas ? placas : []}
         pathPointLat={(p) => p[1]}
         pathPointLng={(p) => p[0]}
         pathPointAlt={0.004}
         pathColor={() => "#ff3b4e"}
         pathTransitionDuration={0}
-        onGlobeReady={() => {
-          globoRef.current.pointOfView({ lat: 15, lng: 120, altitude: 2 });
-          setListo(true);
-        }}
+        onGlobeReady={() => setListo(true)}
       />
     </div>
   );
