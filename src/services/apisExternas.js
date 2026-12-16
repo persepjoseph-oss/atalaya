@@ -9,11 +9,11 @@ const USGS_ENDPOINT = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
 const OPEN_METEO_ENDPOINT = 'https://api.open-meteo.com/v1/forecast';
 const TIMEOUT_DEFAULT_MS = 8000;
 
-// Un sismo solo cuenta para una zona si ocurre a esta distancia o menos.
+
 const RADIO_ALERTA_KM_DEFECTO = 300;
-// No se repite una alerta igual dentro de esta ventana.
+
 const VENTANA_DEDUP_HORAS = 24;
-// Texto que viene de internet: se recorta antes de usarlo.
+
 const MAX_LUGAR = 200;
 const MAX_ID_EXTERNO = 50;
 
@@ -25,7 +25,7 @@ function respuestaError(error, codigoError = 'ERROR_API', data = null) {
   return { ok: false, data, error, codigoError };
 }
 
-// Convierte a número solo si es de verdad un número (null, '' y booleanos dan null).
+
 function aNumero(valor) {
   if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
   if (typeof valor === 'string' && valor.trim() !== '') {
@@ -56,7 +56,7 @@ function clasificarRiesgoViento(vientoKmh) {
   return 'bajo';
 }
 
-// Distancia entre dos puntos de la Tierra (fórmula de Haversine), en km.
+
 export function distanciaKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const rad = (g) => (g * Math.PI) / 180;
@@ -89,10 +89,8 @@ async function fetchConTimeout(url, timeoutMs = TIMEOUT_DEFAULT_MS) {
   }
 }
 
-/**
- * Consulta sismos recientes en la API GeoJSON de USGS y normaliza los eventos.
- * Consejo: pasa minMagnitud = la mag_minima más baja de tus zonas, para no traer sismos que no sirven.
- */
+
+
 export async function obtenerSismosUSGS(
   { minMagnitud = 2.5, limite = 200, horasAtras = 24 } = {},
   rolUsuario = 'Visitante'
@@ -165,7 +163,7 @@ export async function obtenerSismosUSGS(
         latitud,
         longitud,
         profundidad_km: profundidadKm !== null ? Number(profundidadKm.toFixed(1)) : null,
-        lugar, // Texto externo: mostrarlo solo como texto, nunca con dangerouslySetInnerHTML.
+        lugar, 
         ocurrido_en: tiempo !== null ? new Date(tiempo).toISOString() : new Date().toISOString(),
         fuente: 'USGS',
       });
@@ -183,9 +181,8 @@ export async function obtenerSismosUSGS(
   }
 }
 
-/**
- * Consulta temperatura actual y velocidad del viento en Open-Meteo para unas coordenadas.
- */
+
+
 export async function obtenerClimaOpenMeteo(
   { latitud, longitud } = {},
   rolUsuario = 'Visitante'
@@ -223,7 +220,7 @@ export async function obtenerClimaOpenMeteo(
     const json = await fetchConTimeout(url);
     const current = json?.current;
 
-    // aNumero evita que un null de la API se convierta en 0 °C y dispare una falsa alerta.
+
     const temperatura = aNumero(current?.temperature_2m);
     const vientoKmh = aNumero(current?.wind_speed_10m);
 
@@ -251,11 +248,7 @@ export async function obtenerClimaOpenMeteo(
   }
 }
 
-/**
- * Consulta el clima de todas las zonas activas en paralelo.
- * Devuelve el arreglo [{ zona, clima }] que espera evaluarAlertasContraZonas.
- * Si una consulta falla, esa zona simplemente no aparece.
- */
+
 export async function obtenerClimaDeZonas(zonas = [], rolUsuario = 'Visitante') {
   const activas = zonas.filter((z) => z && z.activo !== false);
 
@@ -273,12 +266,6 @@ export async function obtenerClimaDeZonas(zonas = [], rolUsuario = 'Visitante') 
     .filter((item) => item.clima !== null);
 }
 
-/**
- * Compara sismos y clima con los umbrales de cada zona y arma alertas candidatas.
- * Un sismo solo cuenta si ocurre a radioKm o menos de la zona.
- * Si una zona no tiene un umbral válido, ese tipo de alerta se omite (nunca se asume 0).
- * Las alertas candidatas se guardan después con crearAlerta(...) de queries.js.
- */
 export function evaluarAlertasContraZonas({
   zonas = [],
   sismos = [],
@@ -297,7 +284,7 @@ export function evaluarAlertasContraZonas({
     const temMinima = aNumero(zona.tem_minima);
     const vientoMaximo = aNumero(zona.viento_maximo);
 
-    // 1. Sismos cercanos que superen la magnitud mínima de la zona
+
     if (magMinima !== null && latZona !== null && lngZona !== null) {
       for (const sismo of sismos) {
         if (sismo.valor_medido < magMinima) continue;
@@ -320,7 +307,7 @@ export function evaluarAlertasContraZonas({
       }
     }
 
-    // 2. Clima de la zona (temperatura y viento)
+
     const entradaClima = climasPorZona.find((item) => item?.zona?.id_zonas === zona.id_zonas);
     const clima = entradaClima?.clima;
 
@@ -358,10 +345,8 @@ function claveAlerta(alerta) {
     : `${alerta.id_zonas}|${alerta.tipo_amenaza}`;
 }
 
-/**
- * Quita las candidatas que ya existen (últimas 24 h) para no duplicar alertas
- * cada vez que se vuelve a consultar. `existentes` es lo que devuelve obtenerAlertas().
- */
+
+
 export function filtrarAlertasNuevas(candidatas = [], existentes = []) {
   const desde = Date.now() - VENTANA_DEDUP_HORAS * 3600 * 1000;
 
