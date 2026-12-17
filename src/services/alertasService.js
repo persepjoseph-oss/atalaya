@@ -7,6 +7,7 @@ import {
   obtenerZonas,
   crearAlerta as crearAlertaDB,
   obtenerRolSesionActual,
+  marcarAlertaRevisada,
 } from '../database/queries';
 
 // queries.js responde { ok, data, error, codigoError }. Aquí se convierte en datos o en un Error.
@@ -37,6 +38,8 @@ export const normalizarAlerta = (a) => {
     id: a.id_alertas,
     zonaId: a.id_zonas,
     zonaNombre: z?.nombre_zona ?? 'Sin zona',
+    latitud: z?.latitud,
+    longitud: z?.longitud,
     coordenadas: z?.latitud != null && z?.longitud != null ? `${z.latitud}, ${z.longitud}` : '',
     tipoAmenaza: a.tipo_amenaza ?? '—',
     valorMedido: a.valor_medido,
@@ -45,6 +48,9 @@ export const normalizarAlerta = (a) => {
     fecha: a.detectado_en,
   };
 };
+
+// Solo Operador (lo valida queries.js). Marca la alerta como revisada.
+export const marcarRevisada = async (id) => desempaquetar(await marcarAlertaRevisada(id, true));
 
 export const getRol = () => obtenerRolSesionActual();
 
