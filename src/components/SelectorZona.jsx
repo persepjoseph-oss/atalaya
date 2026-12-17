@@ -144,20 +144,26 @@ export default function SelectorZona({ zona, onElegir, totalSismos, rol }) {
   }
 
   return (
-    <div className="my-3 p-3 border rounded text-center">
-      <label htmlFor="buscar-pais" className="form-label">
+    <div className="at-selector">
+      <label htmlFor="buscar-pais" className="at-titulo">
         Zona o país a monitorear • EN VIVO
       </label>
 
-      <div className="d-flex gap-2 mb-2">
-        <input
-          id="buscar-pais"
-          type="text"
-          className="form-control"
-          placeholder="Buscar cualquier país (ej. Chile, Perú, Japón, México...)"
-          value={busqueda}
-          onChange={(e) => manejarBusqueda(e.target.value)}
-        />
+      <div className="at-selector-fila">
+        <div className="at-buscador">
+          <svg className="at-buscador-icono" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="buscar-pais"
+            type="text"
+            className="form-control"
+            placeholder="Buscar país o región (ej. Chile, Perú, Japón, México...)"
+            value={busqueda}
+            onChange={(e) => manejarBusqueda(e.target.value)}
+          />
+        </div>
         {zona && (
           <button
             type="button"
@@ -173,42 +179,43 @@ export default function SelectorZona({ zona, onElegir, totalSismos, rol }) {
         )}
       </div>
 
-      <select
-        id="zona"
-        className="form-select"
-        value={zona?.id_zonas ?? ""}
-        onFocus={cargarZonas}
-        onChange={(e) => {
-          const elegida =
-            opcionesCombinadas.find(
-              (z) => String(z.id_zonas) === e.target.value
-            ) ?? null;
-          onElegir(elegida);
-          if (elegida) setBusqueda(elegida.nombre_zona);
-        }}
-      >
-        <option value="">Todo el mundo</option>
-        {zona &&
-          !opcionesCombinadas.some(
-            (z) => String(z.id_zonas) === String(zona.id_zonas)
-          ) && <option value={zona.id_zonas}>{zona.nombre_zona}</option>}
-        {opcionesFiltradas.map((z) => (
-          <option key={z.id_zonas} value={z.id_zonas}>
-            {z.nombre_zona}
-          </option>
-        ))}
-      </select>
+      <div className="at-selector-fila">
+        <select
+          id="zona"
+          className="form-select"
+          value={zona?.id_zonas ?? ""}
+          onFocus={cargarZonas}
+          onChange={(e) => {
+            const elegida =
+              opcionesCombinadas.find(
+                (z) => String(z.id_zonas) === e.target.value
+              ) ?? null;
+            onElegir(elegida);
+            if (elegida) setBusqueda(elegida.nombre_zona);
+          }}
+        >
+          <option value="">Todo el mundo</option>
+          {zona &&
+            !opcionesCombinadas.some(
+              (z) => String(z.id_zonas) === String(zona.id_zonas)
+            ) && <option value={zona.id_zonas}>{zona.nombre_zona}</option>}
+          {opcionesFiltradas.map((z) => (
+            <option key={z.id_zonas} value={z.id_zonas}>
+              {z.nombre_zona}
+            </option>
+          ))}
+        </select>
+        <span className="at-etiqueta at-etiqueta-verde">{zona ? "Zona" : "Global"}</span>
+      </div>
 
       {zona && (
-        <div className="mt-3">
+        <div className="at-detalle-zona">
           <p>
             <strong>{zona.nombre_zona}</strong> • Sismos a menos de 1500 km
             (últimos 7 días): {totalSismos}
           </p>
           {ultimaActualizacion && (
-            <p style={{ fontSize: "0.85rem", opacity: 0.8 }}>
-              Actualizado en vivo a las {ultimaActualizacion}
-            </p>
+            <p className="at-nota">Actualizado en vivo a las {ultimaActualizacion}</p>
           )}
           {!datos ? (
             <p>Cargando temperatura, sismos y alertas en vivo...</p>

@@ -1,27 +1,40 @@
+const MODOS = [
+  { valor: "AUTO", texto: "AUTO" },
+  { valor: "MANUAL", texto: "MANUAL" },
+  { valor: "SAFE", texto: "SEGURO" },
+];
+
 function TectonicControls({ modo, onModo }) {
   return (
     <>
-      <span>TECTONIC CONTROLS</span>
-      <div id="controls">
-        {["AUTO", "MANUAL", "SAFE"].map((nombre) => (
+      <h2 className="at-titulo">Controles tectónicos</h2>
+      <div className="at-segmentado" role="group" aria-label="Modo de monitoreo">
+        {MODOS.map((m) => (
           <button
-            key={nombre}
+            key={m.valor}
             type="button"
-            className={`btn ${modo === nombre ? "btn-primary" : "btn-outline-primary"}`}
-            onClick={() => onModo(nombre)}
+            className={"at-segmento" + (modo === m.valor ? " at-activo" : "")}
+            aria-pressed={modo === m.valor}
+            onClick={() => onModo(m.valor)}
           >
-            {nombre}
+            {m.texto}
           </button>
         ))}
       </div>
-      <div id="range">
-        <label htmlFor="thermalThresholdTarget" className="form-label">
-          Thermal Threshold (próximamente)
-        </label>
+
+      <div className="at-barra">
+        <div className="at-barra-cab">
+          <label htmlFor="thermalThresholdTarget">Thermal Threshold</label>
+          <span className="at-etiqueta at-etiqueta-gris">Próximamente</span>
+        </div>
         <input type="range" className="form-range" id="thermalThresholdTarget" disabled />
-        <label htmlFor="deepVentDampening" className="form-label">
-          Deep Vent Dampening (próximamente)
-        </label>
+      </div>
+
+      <div className="at-barra">
+        <div className="at-barra-cab">
+          <label htmlFor="deepVentDampening">Deep Vent Dampening</label>
+          <span className="at-etiqueta at-etiqueta-gris">Próximamente</span>
+        </div>
         <input type="range" className="form-range" id="deepVentDampening" disabled />
       </div>
     </>

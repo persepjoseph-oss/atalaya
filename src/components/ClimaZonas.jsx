@@ -53,12 +53,15 @@ export default function ClimaZonas({ sismos, rol }) {
 
   return (
     <>
-      <span>CLIMA EN ZONAS VIGILADAS</span>
-      {estado && <p>{estado}</p>}
+      <h2 className="at-titulo">Clima en zonas vigiladas</h2>
+      {estado && <p className="at-estado">{estado}</p>}
       {climas.map(({ zona, clima }) => (
-        <div className="card p-2 mb-2" key={zona.id_zonas}>
-          <span>{zona.nombre_zona}</span>
-          <span>{clima.temperatura_c} °C • Viento {clima.viento_kmh ?? "N/D"} km/h</span>
+        <div className="at-tarjeta-clima" key={zona.id_zonas}>
+          <div className="at-clima-fila">
+            <span className="at-clima-zona">{zona.nombre_zona}</span>
+            <span className="at-clima-temp">{clima.temperatura_c} °C</span>
+          </div>
+          <span className="at-clima-dato">Viento {clima.viento_kmh ?? "N/D"} km/h</span>
         </div>
       ))}
     </>
